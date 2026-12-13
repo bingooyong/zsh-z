@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "facts": [
+    {
+      "kind": "ci",
+      "name": "github-actions",
+      "confidence": 1,
+      "status": "declared",
+      "evidence": [
+        {
+          "path": ".github/workflows/test.yml",
+          "sha256": "3e715f4dbde3f3f5e26d8a861d402212a1a861d702cd1dc5b7f4b017299b018d"
+        }
+      ]
+    },
+    {
+      "kind": "documentation",
+      "name": "readme",
+      "confidence": 1,
+      "status": "declared",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "41a90bf1cea0d4359f94dd685ae6a9898cd0c2fc20921f7e46af4b2010d8d0e1"
+        }
+      ]
+    }
+  ],
+  "commands": [],
+  "modules": [],
+  "agent_configs": [],
+  "unknown_items": [
+    "project technical stack is unknown: no supported manifest evidence"
+  ],
+  "inputs": {
+    ".github/workflows/test.yml": "3e715f4dbde3f3f5e26d8a861d402212a1a861d702cd1dc5b7f4b017299b018d",
+    "README.md": "41a90bf1cea0d4359f94dd685ae6a9898cd0c2fc20921f7e46af4b2010d8d0e1"
+  },
+  "coverage": {
+    "status": "complete",
+    "files_visited": 0,
+    "bytes_read": 0,
+    "excluded": [
+      ".git"
+    ],
+    "counters_omitted": true
+  }
+}

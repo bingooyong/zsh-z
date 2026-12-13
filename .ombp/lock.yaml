@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.1.0-dev",
+  "adapter_version": "1.0.0",
+  "template_version": "1.1.1",
+  "config_fingerprint": "c83c2efdc4bf2917495226e8b44c567a1db61d3d849df646528b8c848f327721",
+  "adapter_fingerprint": "a33fe8f1e15728b69a2f1fb385a4e025c3b8634dec1dff367fe58df78bcf7264",
+  "template_fingerprint": "77c84eeeacf5caf2e5ea14d11d6f9637e6c6c9629649b84c0a886249645b3d14",
+  "profile_fingerprint": "bd343add8c91cc2149d868e4cfb700522b336e41ac65e8b0be12bf6f0a0285ab",
+  "profile_sha256": "c8043387be00c955b75fab61187b92a16d6eb9168c0482e01593063b11d9f148",
+  "resolution_fingerprint": "2726f1bd3e5022e70415c29710bf9d6b0f46743fe88371a67a63faf1e80354b6",
+  "rules": [
+    {
+      "id": "core.adversarial-review",
+      "version": "1.0.0",
+      "sha256": "32ac17c1b65adc3aff0499d41e16a4c1df439b0236831657f8615143b31c2b59",
+      "source_package": "ombp-core",
+      "source_path": "builtin/14-core.adversarial-review.md"
+    },
+    {
+      "id": "core.api-compatibility",
+      "version": "1.0.0",
+      "sha256": "8e139473a76e9386561a0fa7480a4a400ef4d9b6b617400c126e3d048d9c6722",
+      "source_package": "ombp-core",
+      "source_path": "builtin/06-core.api-compatibility.md"
+    },
+    {
+      "id": "core.architecture",
+      "version": "1.0.0",
+      "sha256": "c0a1b309c653db1add36435508f8d34f4d9a5aa6fd13f8ac1c60d1ef0a4fc33c",
+      "source_package": "ombp-core",
+      "source_path": "builtin/03-core.architecture.md"
+    },
+    {
+      "id": "core.code-quality",
+      "version": "1.0.0",
+      "sha256": "fa2495d285b6dc841251e86142fb75b8851b68970d6048db1a198477c3a305ed",
+      "source_package": "ombp-core",
+      "source_path": "builtin/04-core.code-quality.md"
+    },
+    {
+      "id": "core.database-safety",
+      "version": "1.0.0",
+      "sha256": "f65ee0ddb5865c9cbc4f5ec3fdef8dcbc1119b8fa7193fbff173c41cae97b963",
+      "source_package": "ombp-core",
+      "source_path": "builtin/05-core.database-safety.md"
+    },
+    {
+      "id": "core.delivery-report",
+      "version": "1.0.0",
+      "sha256": "c2743ee2ba8b00553d5b679526a4b6a6964dafb79b1d1709df5070ab597f8527",
+      "source_package": "ombp-core",
+      "source_path": "builtin/15-core.delivery-report.md"
+    },
+    {
+      "id": "core.dependency-governance",
+      "version": "1.0.0",
+      "sha256": "809a1016f43744eae0c72dde49e4edf046f3638a198678f500414f5d1bb15817",
+      "source_package": "ombp-core",
+      "source_path": "builtin/13-core.dependency-governance.md"
+    },
+    {
+      "id": "core.documentation-consistency",
+      "version": "1.0.0",
+      "sha256": "186c7638af39c21bdef767b06b672722702fdf88b0eba64f9a4860f7a0ddbedf",
+      "source_package": "ombp-core",
+      "source_path": "builtin/12-core.documentation-consistency.md"
+    },
+    {
+      "id": "core.environment-release",
+      "version": "1.0.0",
+      "sha256": "56fbf7566d9bcc9da695207f92a5991f425c37c229e256c71f9b186f18bece60",
+      "source_package": "ombp-core",
+      "source_path": "builtin/10-core.environment-release.md"
+    },
+    {
+      "id": "core.frontend-behavior",
+      "version": "1.0.0",
+      "sha256": "cb6a78339d8634f8841b351b9ec5cca4e75e371b586b4744d267625538f89b10",
+      "source_package": "ombp-core",
+      "source_path": "builtin/11-core.frontend-behavior.md"
+    },
+    {
+      "id": "core.git-authorization",
+      "version": "1.0.0",
+      "sha256": "2ade445f4eff186dc7694909a1af1244aa499e563d3e3019d3d76dd092ed8f8f",
+      "source_package": "ombp-core",
+      "source_path": "builtin/09-core.git-authorization.md"
+    },
+    {
+      "id": "core.pre-change-investigation",
+      "version": "1.0.0",
+      "sha256": "6e38afd180eb985643e0277581ab2e3de18eef7db6bc70ee2e9c88e683669089",
+      "source_package": "ombp-core",
+      "source_path": "builtin/02-core.pre-change-investigation.md"
+    },
+    {
+      "id": "core.requirements-scope",
+      "version": "1.0.0",
+      "sha256": "6e515d42325fe96bd63305f37e8024404188f454017bd41b4b89c5102dd74784",
+      "source_package": "ombp-core",
+      "source_path": "builtin/01-core.requirements-scope.md"
+    },
+    {
+      "id": "core.test-evidence",
+      "version": "1.0.0",
+      "sha256": "16325fa28016e04547ffa4aa1ecf56197596a02f48697b38b18ccdb0b3076a97",
+      "source_package": "ombp-core",
+      "source_path": "builtin/08-core.test-evidence.md"
+    },
+    {
+      "id": "security.production-authorization",
+      "version": "1.0.0",
+      "sha256": "806b244fee24d594facbe4c5c929f4a8a2c906423279e0c5d0b1c3f9a916359d",
+      "source_package": "ombp-core",
+      "source_path": "builtin/07-security.production-authorization.md"
+    }
+  ],
+  "outputs": {
+    "AGENTS.md": {
+      "sha256": "36af055910d44650e5b0376821323491143fcf7555015046bbf743210c000ce5",
+      "block_sha256": "18f8efe9f50bfa79d7fbb150fc886153bf2d22d35f419a04ddfff8ed198a0eb6"
+    }
+  }
+}
