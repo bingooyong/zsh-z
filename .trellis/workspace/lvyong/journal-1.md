@@ -26,7 +26,9 @@ Replaced generic Trellis scaffolding with source-backed CLI and testing specific
 
 ### Git Commits
 
-(No commits - planning session)
+| Hash | Message |
+|------|---------|
+| `e290912` | `chore: initialize Trellis project knowledge` |
 
 ### Testing
 

@@ -15,7 +15,7 @@
   "branch": "main",
   "base_branch": null,
   "worktree_path": null,
-  "commit": null,
+  "commit": "e29091207882e7f5caf6750945b3f8265e8084a5",
   "pr_url": null,
   "subtasks": [],
   "children": [],
@@ -23,7 +23,7 @@
   "relatedFiles": [
     ".trellis/spec/cli/",
     ".trellis/spec/testing/",
-    ".trellis/tasks/00-bootstrap-guidelines/research.md"
+    ".trellis/tasks/archive/2026-12/00-bootstrap-guidelines/research.md"
   ],
   "notes": "Cold-started from the actual pure-Zsh CLI plugin; generated fullstack layers were replaced with cli/testing specs.",
   "meta": {}
