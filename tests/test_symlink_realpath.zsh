@@ -89,7 +89,7 @@ test_remove_deleted_dir_via_symlinked_parent() {
   # The removal target no longer needs to exist, but the symlinks in
   # whatever prefix of it *does* exist must still resolve -- otherwise an
   # entry added through a symlink could not be removed by the same name
-  # once its directory is deleted. `_zshz_realpath' resolves the deepest
+  # once its directory is deleted. `__zshz_realpath' resolves the deepest
   # existing ancestor with `:A' and carries the missing tail verbatim,
   # which is also what `:A' itself does with a missing (non-top-level)
   # tail.

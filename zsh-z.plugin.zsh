@@ -101,7 +101,7 @@ fi
 # Globals:
 #   ZSHZ_CMD
 ############################################################
-_zshz_usage() {
+__zshz_usage() {
   print "Usage: ${ZSHZ_CMD:-${_Z_CMD:-z}} [OPTION]... [ARGUMENT]
 Jump to a directory that you have visited frequently or recently, or a bit of both, based on the partial string ARGUMENT.
 
@@ -145,7 +145,7 @@ With no ARGUMENT, list the directory history in ascending rank.
 #
 # Returns the canonical path in $REPLY.
 ############################################################
-_zshz_realpath() {
+__zshz_realpath() {
   local dir=${1:a}
   local -a tail
 
@@ -160,7 +160,7 @@ _zshz_realpath() {
   [[ -e $dir ]] && dir=${dir:A}
 
   # `typeset -g': REPLY belongs to the caller by design. A plain assignment
-  # would trip WARN_NESTED_VAR under `ZSHZ_DEBUG', since _zshz_realpath is a
+  # would trip WARN_NESTED_VAR under `ZSHZ_DEBUG', since __zshz_realpath is a
   # top-level function and thus one of the ones `functions -W' marks.
   if (( ${#tail} )); then
     typeset -g REPLY=${dir%/}/${(j:/:)tail}
@@ -280,8 +280,8 @@ zshz() {
   # Allow the user to specify a custom datafile in $ZSHZ_DATA (or legacy $_Z_DATA)
   local custom_datafile="${ZSHZ_DATA:-$_Z_DATA}"
 
-  # $_zshz_quiet_add marks the automatic bookkeeping add that _zshz_precmd
-  # runs in a `&!' fork before every prompt (_zshz_precmd declares it `local',
+  # $_zshz_quiet_add marks the automatic bookkeeping add that __zshz_precmd
+  # runs in a `&!' fork before every prompt (__zshz_precmd declares it `local',
   # so it is visible here only through that one call). A fork cannot
   # record anything in the parent shell, so it has no way to warn just once:
   # an unusable $ZSHZ_DATA would otherwise put the same diagnostic on the
@@ -347,10 +347,10 @@ zshz() {
   # If the user specified a datafile, use that or default to ~/.z
   # If the datafile is a symlink, it gets dereferenced (except under
   # $ZSHZ_OWNER, refused just above). Canonicalized with
-  # _zshz_realpath rather than a bare `:A', which would segfault Zsh 4.3.11
+  # __zshz_realpath rather than a bare `:A', which would segfault Zsh 4.3.11
   # on a $ZSHZ_DATA pointing into a missing top-level directory -- at every
   # prompt, since this line runs in the backgrounded precmd add.
-  _zshz_realpath "${custom_datafile:-$HOME/.z}"
+  __zshz_realpath "${custom_datafile:-$HOME/.z}"
   local datafile=$REPLY
   # Clear REPLY as soon as it is captured: the matching machinery below
   # relies on it staying empty until a common root or best match is put in
@@ -424,7 +424,7 @@ zshz() {
     if [[ $action == '--add' ]]; then
 
       # These $HOME / $ZSHZ_EXCLUDE_DIRS guards mirror the ones in
-      # _zshz_precmd, but they are not redundant: precmd filters $PWD as an
+      # __zshz_precmd, but they are not redundant: precmd filters $PWD as an
       # early-out (skip the background fork), whereas --add is now a public
       # entry point and must enforce the same policies as the precmd function.
       # Keep both in sync.
@@ -451,7 +451,7 @@ zshz() {
     if [[ $action == '--remove' ]]; then
       # The target is canonicalized without any existence test: an entry
       # whose directory has since been deleted is exactly the one a user most
-      # wants out of the database. _zshz_realpath resolves a missing path the
+      # wants out of the database. __zshz_realpath resolves a missing path the
       # way `:A' resolves one -- and, unlike a bare `:A', cannot segfault Zsh
       # 4.3.11 on a path whose top-level component is gone. (The old
       # `[[ -d ${...:A} ]]' guard offered no protection there: the `:A'
@@ -459,7 +459,7 @@ zshz() {
       if (( ${ZSHZ_NO_RESOLVE_SYMLINKS:-${_Z_NO_RESOLVE_SYMLINKS}} )); then
         xdir=${${*:-${PWD}}:a}
       else
-        _zshz_realpath "${*:-${PWD}}"
+        __zshz_realpath "${*:-${PWD}}"
         xdir=$REPLY
       fi
 
@@ -1293,7 +1293,7 @@ zshz() {
     shift
   elif [[ -n ${(M)@:#-*} && -z $compstate ]]; then
     print "Improper option(s) given."
-    _zshz_usage
+    __zshz_usage
     return 1
   fi
 
@@ -1343,7 +1343,7 @@ zshz() {
       -c) [[ $* == ${PWD}/* || $PWD == '/' ]] || prefix="$PWD " ;;
       -h|--help)
         (( ${+opts[--complete]} )) && continue
-        _zshz_usage
+        __zshz_usage
         return
         ;;
       # --complete (completion mode) always wins over -l, independent of the
@@ -1585,7 +1585,7 @@ alias ${ZSHZ_CMD:-${_Z_CMD:-z}}='zshz 2>&1'
 # Globals:
 #   ZSHZ
 ############################################################
-_zshz_precmd() {
+__zshz_precmd() {
   # Protect against `setopt NO_UNSET'
   setopt LOCAL_OPTIONS UNSET
 
@@ -1647,14 +1647,14 @@ _zshz_precmd() {
 # Globals:
 #   ZSHZ
 ############################################################
-_zshz_chpwd() {
+__zshz_chpwd() {
   ZSHZ[DIRECTORY_REMOVED]=0
 }
 
 autoload -Uz add-zsh-hook
 
-add-zsh-hook precmd _zshz_precmd
-add-zsh-hook chpwd _zshz_chpwd
+add-zsh-hook precmd __zshz_precmd
+add-zsh-hook chpwd __zshz_chpwd
 
 ############################################################
 # Completion
@@ -1693,7 +1693,7 @@ fi
 # Save the existing Tab binding so that the completion widget can invoke it,
 # but being careful not to create a situation where the widget ends up calling
 # itself and causing infinite recursion if this script is re-sourced.
-if (( ! ${+widgets[_zshz_zle_completion_widget]} )); then
+if (( ! ${+widgets[__zshz_zle_completion_widget]} )); then
   ZSHZ[TAB_BINDING]="${$(bindkey -M main '^I')##* }"
 fi
 
@@ -1709,7 +1709,7 @@ fi
 # Globals:
 #   ZSHZ_CMD
 ############################################################
-_zshz_zle_completion_widget() {
+__zshz_zle_completion_widget() {
 
   setopt LOCAL_OPTIONS EXTENDED_GLOB NO_KSH_ARRAYS NO_SH_WORD_SPLIT
 
@@ -1771,16 +1771,16 @@ _zshz_zle_completion_widget() {
 
 # Register the widget and bind to Tab, but only if this script has not already
 # been sourced -- avoid infinite recursion.
-if (( ! ${+widgets[_zshz_zle_completion_widget]} )); then
-  zle -N _zshz_zle_completion_widget
-  bindkey -M main '^I' _zshz_zle_completion_widget
+if (( ! ${+widgets[__zshz_zle_completion_widget]} )); then
+  zle -N __zshz_zle_completion_widget
+  bindkey -M main '^I' __zshz_zle_completion_widget
 fi
 
 ############################################################
 # zsh-z functions
 ############################################################
-ZSHZ[FUNCTIONS]='_zshz_usage
-                 _zshz_realpath
+ZSHZ[FUNCTIONS]='__zshz_usage
+                 __zshz_realpath
                  _zshz_add_or_remove_path
                  _zshz_update_datafile
                  _zshz_legacy_complete
@@ -1790,10 +1790,10 @@ ZSHZ[FUNCTIONS]='_zshz_usage
                  zshz_cd
                  _zshz_echo
                  zshz
-                 _zshz_precmd
-                 _zshz_chpwd
+                 __zshz_precmd
+                 __zshz_chpwd
                  _zshz
-                 _zshz_zle_completion_widget'
+                 __zshz_zle_completion_widget'
 
 ############################################################
 # Enable WARN_NESTED_VAR for functions listed in
@@ -1820,16 +1820,16 @@ ZSHZ[FUNCTIONS]='_zshz_usage
 zsh-z_plugin_unload() {
   emulate -L zsh
 
-  add-zsh-hook -D precmd _zshz_precmd
-  add-zsh-hook -d chpwd _zshz_chpwd
+  add-zsh-hook -D precmd __zshz_precmd
+  add-zsh-hook -d chpwd __zshz_chpwd
 
-  zle -D _zshz_zle_completion_widget
+  zle -D __zshz_zle_completion_widget
 
   # Only restore Tab binding if it is still bound to our widget; otherwise
   # leave it alone.
   local _zshz_current_tab
   _zshz_current_tab="$(bindkey -M main '^I' 2>/dev/null || true)"
-  if [[ ${_zshz_current_tab##* } == _zshz_zle_completion_widget ]]; then
+  if [[ ${_zshz_current_tab##* } == __zshz_zle_completion_widget ]]; then
     bindkey -M main '^I' "${ZSHZ[TAB_BINDING]:-expand-or-complete}"
   fi
 

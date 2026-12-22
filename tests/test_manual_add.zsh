@@ -1,6 +1,6 @@
 # Pin the manual-`--add' defenses in `_zshz_add_or_remove_path' (the
 # block at zsh-z.plugin.zsh:210-224 that rejects $HOME and any path
-# under ZSHZ_EXCLUDE_DIRS). The same checks live in `_zshz_precmd' for
+# under ZSHZ_EXCLUDE_DIRS). The same checks live in `__zshz_precmd' for
 # the prompt path; this set covers the user-typed `zshz --add ...'
 # entry point, which bypasses precmd entirely.
 #

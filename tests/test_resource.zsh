@@ -17,7 +17,7 @@ test_first_source_captures_existing_tab_binding() {
 test_first_source_binds_tab_to_widget() {
   local out
   out=$(zshz_in_fresh_shell "bindkey -M main '^I'")
-  assert_contains "_zshz_zle_completion_widget" "$out" "Tab should be bound to the widget after sourcing"
+  assert_contains "__zshz_zle_completion_widget" "$out" "Tab should be bound to the widget after sourcing"
 }
 
 test_resource_does_not_capture_own_widget() {
@@ -26,7 +26,7 @@ test_resource_does_not_capture_own_widget() {
     source '$PLUGIN_DIR/zsh-z.plugin.zsh'
     print -- \$ZSHZ[TAB_BINDING]
   ")
-  assert_ne "_zshz_zle_completion_widget" "$out" "re-source must not capture its own widget"
+  assert_ne "__zshz_zle_completion_widget" "$out" "re-source must not capture its own widget"
   assert_eq "expand-or-complete" "$out" "TAB_BINDING should still be the original binding"
 }
 
@@ -36,7 +36,7 @@ test_resource_keeps_tab_bound_to_widget() {
     source '$PLUGIN_DIR/zsh-z.plugin.zsh'
     bindkey -M main '^I'
   ")
-  assert_contains "_zshz_zle_completion_widget" "$out" "Tab should still be bound to the widget after re-source"
+  assert_contains "__zshz_zle_completion_widget" "$out" "Tab should still be bound to the widget after re-source"
 }
 
 test_first_source_preserves_non_default_tab_binding() {

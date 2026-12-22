@@ -15,11 +15,11 @@
 # shell stayed alive.
 #
 # Surviving the error is only half of it. Once `zshz' returns instead
-# of exiting, a bad $ZSHZ_DATA persists -- and `_zshz_precmd' runs
+# of exiting, a bad $ZSHZ_DATA persists -- and `__zshz_precmd' runs
 # `zshz --add' before every prompt, so the same diagnostic came back
 # once per prompt for the life of the shell. The fork can't warn just
 # once: `&!' means it cannot record "already warned" anywhere its
-# parent will see. `_zshz_precmd' therefore marks its own call with a
+# parent will see. `__zshz_precmd' therefore marks its own call with a
 # `local _zshz_quiet_add' and `zshz' skips the diagnostic when it sees
 # it. The second group of tests pins down all three halves of that
 # bargain: the hook is silent, a hand-typed `z --add' is not, and the
@@ -131,7 +131,7 @@ test_precmd_add_is_silent_when_ZSHZ_DATA_is_a_directory() {
     source '$PLUGIN_DIR/zsh-z.plugin.zsh'
     ZSHZ_DATA='$TESTDIR/data-dir'
     builtin cd '$TESTDIR/work'
-    for i in 1 2 3 4 5; do _zshz_precmd; done
+    for i in 1 2 3 4 5; do __zshz_precmd; done
     sleep $_ZSHZ_FORK_SETTLE
     print POST_PRECMD_SENTINEL
   " 2>&1)
@@ -151,7 +151,7 @@ test_precmd_add_is_silent_when_ZSHZ_DATA_is_a_bare_filename() {
     source '$PLUGIN_DIR/zsh-z.plugin.zsh'
     ZSHZ_DATA=barefile
     builtin cd '$TESTDIR/work'
-    for i in 1 2 3 4 5; do _zshz_precmd; done
+    for i in 1 2 3 4 5; do __zshz_precmd; done
     sleep $_ZSHZ_FORK_SETTLE
     print POST_PRECMD_SENTINEL
   " 2>&1)
@@ -183,7 +183,7 @@ test_manual_add_still_reports_a_bad_ZSHZ_DATA() {
 }
 
 test_precmd_quiet_marker_does_not_leak_into_the_shell() {
-  # `_zshz_quiet_add' is a `local' in `_zshz_precmd', reached by dynamic
+  # `_zshz_quiet_add' is a `local' in `__zshz_precmd', reached by dynamic
   # scope. Were it ever to become a global, the first prompt would
   # silence every later `zshz' call in that shell -- including the
   # interactive ones this whole file exists to protect. Run the hook
@@ -195,7 +195,7 @@ test_precmd_quiet_marker_does_not_leak_into_the_shell() {
   out=$("$zsh_bin" --no-rcs -c "
     source '$PLUGIN_DIR/zsh-z.plugin.zsh'
     builtin cd '$TESTDIR/work'
-    _zshz_precmd
+    __zshz_precmd
     sleep $_ZSHZ_FORK_SETTLE
     print \"MARKER=[\${_zshz_quiet_add-unset}]\"
     ZSHZ_DATA='$TESTDIR/data-dir' zshz -l

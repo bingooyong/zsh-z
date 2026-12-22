@@ -30,7 +30,7 @@ test_unload_removes_widget() {
   local out
   out=$(zshz_in_fresh_shell '
     zsh-z_plugin_unload
-    print -- ${+widgets[_zshz_zle_completion_widget]}
+    print -- ${+widgets[__zshz_zle_completion_widget]}
   ')
   assert_eq "0" "$out" "widget should be deleted after unload"
 }
@@ -42,7 +42,7 @@ test_unload_restores_prior_tab_binding() {
     bindkey -M main '^I'
   ")
   assert_contains "expand-or-complete" "$out" "Tab should return to its prior binding"
-  assert_not_contains "_zshz_zle_completion_widget" "$out" "widget should not still be on Tab"
+  assert_not_contains "__zshz_zle_completion_widget" "$out" "widget should not still be on Tab"
 }
 
 test_unload_leaves_user_rebound_tab_alone() {
@@ -62,11 +62,11 @@ test_unload_removes_hooks() {
   local out
   out=$(zshz_in_fresh_shell '
     zsh-z_plugin_unload
-    print precmd=${precmd_functions[(r)_zshz_precmd]:-none}
-    print chpwd=${chpwd_functions[(r)_zshz_chpwd]:-none}
+    print precmd=${precmd_functions[(r)__zshz_precmd]:-none}
+    print chpwd=${chpwd_functions[(r)__zshz_chpwd]:-none}
   ')
-  assert_contains "precmd=none" "$out" "_zshz_precmd hook should be gone"
-  assert_contains "chpwd=none" "$out" "_zshz_chpwd hook should be gone"
+  assert_contains "precmd=none" "$out" "__zshz_precmd hook should be gone"
+  assert_contains "chpwd=none" "$out" "__zshz_chpwd hook should be gone"
 }
 
 test_unload_leaves_no_plugin_functions_behind() {
@@ -120,13 +120,13 @@ test_unload_then_reload_restores_function_and_widget() {
     zsh-z_plugin_unload
     source '$PLUGIN_DIR/zsh-z.plugin.zsh'
     print -- \${+functions[zshz]}
-    print -- \${+widgets[_zshz_zle_completion_widget]}
+    print -- \${+widgets[__zshz_zle_completion_widget]}
     bindkey -M main '^I'
   ")
   lines=( ${(f)out} )
   assert_eq "1" "$lines[1]" "zshz function should exist after reload"
   assert_eq "1" "$lines[2]" "widget should exist after reload"
-  assert_contains "_zshz_zle_completion_widget" "$lines[3]" "Tab should be bound to widget after reload"
+  assert_contains "__zshz_zle_completion_widget" "$lines[3]" "Tab should be bound to widget after reload"
 }
 
 test_reload_after_unload_captures_current_tab_binding() {
@@ -159,7 +159,7 @@ test_unload_removes_the_completion_mapping_it_registered() {
     compinit -u -d \$(mktemp -u) 2> /dev/null
     zle() { return 0 }
     LBUFFER='z foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     [[ \${_comps[z]:-} == _zshz ]] || { print 'precondition failed: not registered'; exit 1 }
     zsh-z_plugin_unload
     print -- \${_comps[z]:-NONE}
@@ -182,7 +182,7 @@ test_unload_leaves_the_static_compdef_registration_alone() {
     compinit -u -d \$(mktemp -u) 2> /dev/null
     zle() { return 0 }
     LBUFFER='z foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     zsh-z_plugin_unload
     print -- \${_comps[zshz]:-NONE}
   ")
@@ -202,7 +202,7 @@ test_unload_leaves_a_reassigned_completion_mapping_alone() {
     compinit -u -d \$(mktemp -u) 2> /dev/null
     zle() { return 0 }
     LBUFFER='z foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     _other_completer() { : }
     compdef _other_completer z
     zsh-z_plugin_unload
@@ -224,12 +224,12 @@ test_reload_reregisters_the_completion_mapping_after_unload() {
     compinit -u -d \$(mktemp -u) 2> /dev/null
     zle() { return 0 }
     LBUFFER='z foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     zsh-z_plugin_unload
     fpath=( '$PLUGIN_DIR' \$fpath )
     source '$PLUGIN_DIR/zsh-z.plugin.zsh'
     LBUFFER='z foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     print -- \${_comps[z]:-NONE}
   ")
   assert_eq "_zshz" "$out" \
@@ -334,11 +334,11 @@ test_unload_removes_every_completion_mapping_it_registered() {
     compinit -u -d \$(mktemp -u) 2> /dev/null
     zle() { return 0 }
     LBUFFER='z foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     ZSHZ_CMD=zoo
     source '$PLUGIN_DIR/zsh-z.plugin.zsh'
     LBUFFER='zoo foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     [[ \${_comps[z]:-} == _zshz && \${_comps[zoo]:-} == _zshz ]] ||
       { print 'precondition failed: both mappings should be registered'; exit 1 }
     zsh-z_plugin_unload

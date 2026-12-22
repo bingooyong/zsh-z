@@ -49,7 +49,7 @@ test_widget_registers_alias_on_first_invocation() {
     [[ -z \${_comps[z]:-} ]] || { print 'precondition failed: _comps[z] already set'; exit 1 }
     zle() { return 0 }
     LBUFFER='z foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     print -- \${_comps[z]:-NONE}
   ")
   assert_eq "_zshz" "$out" "first widget call should register _comps[z]"
@@ -68,7 +68,7 @@ test_widget_registers_alias_under_complete_aliases() {
     compinit -u -d \$(mktemp -u) 2> /dev/null
     zle() { return 0 }
     LBUFFER='z foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     print -- \${_comps[z]:-NONE}
   ")
   assert_eq "_zshz" "$out" "_comps[z] must be _zshz after one widget call under COMPLETE_ALIASES"
@@ -85,7 +85,7 @@ test_widget_registers_alias_for_custom_ZSHZ_CMD() {
     compinit -u -d \$(mktemp -u) 2> /dev/null
     zle() { return 0 }
     LBUFFER='zoo foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     print -- \${_comps[zoo]:-NONE}
   ")
   assert_eq "_zshz" "$out" "_comps[zoo] should be set when ZSHZ_CMD=zoo"
@@ -104,7 +104,7 @@ test_widget_does_not_overwrite_existing_comps_entry() {
     _comps[z]=_some_other_completer
     zle() { return 0 }
     LBUFFER='z foo'
-    _zshz_zle_completion_widget
+    __zshz_zle_completion_widget
     print -- \${_comps[z]:-NONE}
   ")
   assert_eq "_some_other_completer" "$out" "pre-existing _comps[\$cmd] must not be overwritten"

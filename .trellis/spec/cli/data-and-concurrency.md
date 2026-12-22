@@ -73,7 +73,7 @@ file behind.
 
 ## Concurrent and automatic writes
 
-`_zshz_precmd()` skips `$HOME`, excluded trees, and a just-removed directory,
+`__zshz_precmd()` skips `$HOME`, excluded trees, and a just-removed directory,
 then runs `zshz --add "$PWD"` as a disowned `&!` job. This is intentionally
 best-effort and must not block or print asynchronous diagnostics into the
 prompt. A foreground `z --add ...` remains the diagnostic path for users.

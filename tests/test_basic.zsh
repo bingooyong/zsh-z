@@ -108,7 +108,7 @@ test_remove_missing_toplevel_path_does_not_segfault() {
   # `${x:A}' segfaults Zsh 4.3.11 when the top-level component of the path
   # does not exist, so `z -x /gone/sub' used to kill the user's interactive
   # shell there (the old `[[ -d ${...:A} ]]' guard crashed inside the test
-  # itself). _zshz_realpath keeps such paths away from `:A'. Run the removal
+  # itself). __zshz_realpath keeps such paths away from `:A'. Run the removal
   # in a disposable shell of the same Zsh so a regression reports as a
   # missing sentinel, not a dead test subshell.
   local zsh_bin out gone="/zshz-segv-$$-$RANDOM/sub"

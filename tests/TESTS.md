@@ -105,8 +105,8 @@ warning, which then fails the test under the stderr rule.
 | `setopt EXTENDED_GLOB` | runner, globally | On (so glob qualifiers like `(N)` work in tests) |
 
 The plugin is sourced **once** by `run.zsh` before any test runs, so
-its functions (`zshz`, `_zshz_precmd`, `_zshz_chpwd`,
-`_zshz_zle_completion_widget`) and globals (`ZSHZ`, `ZSHZ_*`) are
+its functions (`zshz`, `__zshz_precmd`, `__zshz_chpwd`,
+`__zshz_zle_completion_widget`) and globals (`ZSHZ`, `ZSHZ_*`) are
 visible to every test. Tests that need to verify *sourcing* behavior
 (e.g. emulation modes, strict options) explicitly spawn a child shell
 and source the plugin there.
@@ -199,7 +199,7 @@ the test functions themselves.
 
 - `_wait_for_add TARGET` (in `test_hooks.zsh`) — poll `$ZSHZ_DATA`
   up to 2 s for `TARGET` to appear. Necessary because
-  `_zshz_precmd` backgrounds `zshz --add "$PWD"` with `&!` (fork +
+  `__zshz_precmd` backgrounds `zshz --add "$PWD"` with `&!` (fork +
   disown), so `wait` can't see it.
 - `_wait_for_remove TARGET` (in `test_hooks.zsh`) — symmetric: poll
   for absence.
@@ -234,7 +234,7 @@ the test functions themselves.
   doesn't support `-P`. The `xargs_P` helper papers over both;
   the call must be wrapped in `( ... )` on the right side of the
   pipe (see the helper docs for why). Related patterns:
-  - `_zshz_precmd` uses `&!` (fork + disown) instead of `&`, both
+  - `__zshz_precmd` uses `&!` (fork + disown) instead of `&`, both
     to dodge the 4.3.11 segfault and to suppress the "Done"
     notification at the next prompt.
   - `test_lock_timeout.zsh` uses `&!` for its lock-holder so no
@@ -370,7 +370,7 @@ sub-1 drop threshold survive aging; the time field is preserved.
 - `test_remove_missing_toplevel_path_does_not_segfault` — `${x:A}`
   segfaults Zsh 4.3.11 when the top-level component of the path does
   not exist, so `z -x /gone/sub` used to kill the interactive shell
-  there. `_zshz_realpath` keeps such paths away from `:A`. The
+  there. `__zshz_realpath` keeps such paths away from `:A`. The
   removal runs in a disposable shell of the same Zsh and prints a
   sentinel afterwards, so a regression reports as a missing sentinel
   rather than as a dead test subshell; the entry must also be gone.
@@ -515,7 +515,7 @@ preserves them.
 widget compensates by populating `_comps[$cmd]` on first invocation,
 guarded so a user-defined completer for the same name isn't clobbered.
 
-Tests stub `zle` to a no-op and invoke `_zshz_zle_completion_widget`
+Tests stub `zle` to a no-op and invoke `__zshz_zle_completion_widget`
 directly (same pattern as `test_widget.zsh`) so the registration branch
 can be exercised without a real ZLE session.
 
@@ -632,7 +632,7 @@ early costs more than half a second, and forks are slow on
 Cygwin/MSYS2.
 
 - `test_precmd_add_is_silent_when_ZSHZ_DATA_is_a_directory` — five
-  prompts' worth of `_zshz_precmd` against a directory `ZSHZ_DATA`
+  prompts' worth of `__zshz_precmd` against a directory `ZSHZ_DATA`
   must produce nothing at all, and the shell must survive.
 - `test_precmd_add_is_silent_when_ZSHZ_DATA_is_a_bare_filename` —
   the same for a `ZSHZ_DATA` with no directory component.
@@ -640,7 +640,7 @@ Cygwin/MSYS2.
   only the hook's add is quiet. A hand-typed `z --add` is a direct
   request and must still explain why it failed.
 - `test_precmd_quiet_marker_does_not_leak_into_the_shell` —
-  `_zshz_quiet_add` is a `local` in `_zshz_precmd` reached by dynamic
+  `_zshz_quiet_add` is a `local` in `__zshz_precmd` reached by dynamic
   scope. Were it ever to become a global, the first prompt would
   silence every later `zshz` call in that shell, including the
   interactive ones this file exists to protect. Runs the hook against
@@ -679,7 +679,7 @@ on read and on rewrite.
   filtered out by the malformed-line filter; `--add` then lands
   normally.
 - `test_precmd_on_missing_datafile_creates_and_populates` — the
-  fresh-install path: `_zshz_precmd` creates the datafile and adds
+  fresh-install path: `__zshz_precmd` creates the datafile and adds
   PWD.
 - `test_ZSHZ_DATA_without_directory_prints_error_and_exits` — bare
   filename `ZSHZ_DATA` fails with a user-facing error.
@@ -774,11 +774,11 @@ Not a test file proper; the runner explicitly skips it during the
 
 ### `test_hooks.zsh` — `precmd` / `chpwd` integration
 
-`_zshz_precmd` backgrounds `zshz --add` via `&!`, so tests use
+`__zshz_precmd` backgrounds `zshz --add` via `&!`, so tests use
 `_wait_for_add` (cross-file helper) to wait for the disowned write
 to land before asserting.
 
-- `test_precmd_adds_pwd` — `_zshz_precmd` adds the current `$PWD`.
+- `test_precmd_adds_pwd` — `__zshz_precmd` adds the current `$PWD`.
 - `test_precmd_skips_home_and_excluded_dirs` — `$HOME` and excluded
   subtrees are short-circuited before reaching the backgrounded write.
 - `test_removed_directory_is_not_readded_until_chpwd` — the
@@ -797,7 +797,7 @@ to land before asserting.
   disowned `zshz --add` to land; on failure, dumps the datafile
   contents and the inner zsh's pty output so a path-canonicalization
   mismatch is distinguishable from a missed-write timeout.
-- `test_repeated_precmd_under_prompt_spam` — calls `_zshz_precmd`
+- `test_repeated_precmd_under_prompt_spam` — calls `__zshz_precmd`
   30 times in tight succession and checks `/proc/self/fd/*` for any
   `.z.lock` fd; resolves entries via zsh's `:A` modifier rather than
   external `readlink`/`lsof` because `zsystem flock` opens its fd
@@ -916,7 +916,7 @@ after its sleep; `kill $holder` is best-effort cleanup.
 
 Pins the rejection block in `_zshz_add_or_remove_path` (lines
 210-224) which guards against `zshz --add $HOME` and
-`zshz --add /excluded/path`. Same checks live in `_zshz_precmd` for
+`zshz --add /excluded/path`. Same checks live in `__zshz_precmd` for
 the prompt path; this file covers the user-typed entry point.
 
 - `test_manual_add_of_HOME_is_rejected` — `local HOME=$TESTDIR/home`
@@ -1207,7 +1207,7 @@ containing a `$`.
 ### `test_strict_options.zsh` — sourcing under `NO_UNSET`/`WARN_CREATE_GLOBAL`/`NO_NOMATCH`
 
 - `test_source_with_NO_UNSET` — sources under `NO_UNSET`, runs
-  `--add` + `_zshz_precmd` + `-l`. No "parameter not set" warnings.
+  `--add` + `__zshz_precmd` + `-l`. No "parameter not set" warnings.
 - `test_source_with_WARN_CREATE_GLOBAL` — same under
   `WARN_CREATE_GLOBAL`. The plugin's careful `local` discipline
   must keep stderr clean.
@@ -1244,7 +1244,7 @@ symlinks and always run.
   no longer has to exist, but symlinks in whatever prefix of it
   *does* exist must still resolve; otherwise an entry added through a
   symlink could not be removed by the same name once its directory
-  was deleted. `_zshz_realpath` resolves the deepest existing
+  was deleted. `__zshz_realpath` resolves the deepest existing
   ancestor with `:A` and carries the missing tail verbatim, which is
   what `:A` itself does with a missing non-top-level tail.
 - `test_no_resolve_keeps_two_symlinks_distinct` — under
@@ -1410,13 +1410,13 @@ hooks, and unset `ZSHZ`. Re-sourcing should bring everything back.
   unload.
 - `test_unload_unsets_ZSHZ_global` — `ZSHZ` associative array gone
   after unload.
-- `test_unload_removes_widget` — `_zshz_zle_completion_widget` gone.
+- `test_unload_removes_widget` — `__zshz_zle_completion_widget` gone.
 - `test_unload_restores_prior_tab_binding` — Tab is re-bound to the
   binding the plugin captured at source time.
 - `test_unload_leaves_user_rebound_tab_alone` — if the user re-bound
   Tab themselves *between* source and unload, unload doesn't
   clobber that.
-- `test_unload_removes_hooks` — `_zshz_precmd` and `_zshz_chpwd` are
+- `test_unload_removes_hooks` — `__zshz_precmd` and `__zshz_chpwd` are
   removed from `precmd_functions` / `chpwd_functions`.
 - `test_unload_leaves_no_plugin_functions_behind` — `zshz` defines
   its helpers (`zshz_cd`, `_zshz_echo` among them) the first time it
@@ -1480,7 +1480,7 @@ functions may live in the same directory.
 
 ### `test_widget.zsh` — ZLE completion widget logic
 
-`_zshz_zle_completion_widget` collapses multiple search terms into
+`__zshz_zle_completion_widget` collapses multiple search terms into
 one `*`-joined token before delegating to the saved Tab binding. We
 can't drive a real ZLE session non-interactively, so each test stubs
 `zle` to a no-op and inspects `LBUFFER` after the call.

@@ -49,7 +49,7 @@ runner.
 ## Review focus and risk
 
 The high-risk areas are the read-modify-write path, lock release, secure
-temporary files, owner/symlink checks, `_zshz_realpath()` on missing paths,
+temporary files, owner/symlink checks, `__zshz_realpath()` on missing paths,
 background `precmd`, completion ownership, and cross-platform capability
 branches. Treat README performance figures and changelog entries as historical
 claims, not as fresh benchmark evidence.

@@ -2,7 +2,7 @@
 #
 # Some users put `setopt NO_UNSET WARN_CREATE_GLOBAL NO_NOMATCH' (or
 # variants) in their .zshrc to catch sloppy scripting. The plugin
-# already explicitly guards `_zshz_precmd' against NO_UNSET (line 967:
+# already explicitly guards `__zshz_precmd' against NO_UNSET (line 967:
 # `setopt LOCAL_OPTIONS UNSET'), but that's only one entry point. This
 # file pins the broader contract: with each of these options active at
 # source time, sourcing the plugin and exercising it must produce
@@ -31,7 +31,7 @@ _zshz_test_strict_round_trip() {
     setopt $opts
     source '$PLUGIN_DIR/zsh-z.plugin.zsh'
     zshz --add '$TESTDIR/work'
-    _zshz_precmd
+    __zshz_precmd
     # Wait for the disowned precmd write to land.
     local i
     for ((i=0; i<40; i++)); do

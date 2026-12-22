@@ -129,7 +129,7 @@ test_precmd_on_missing_datafile_creates_and_populates() {
   rm -f "$ZSHZ_DATA"
   mkdir -p "$TESTDIR/work"
   cd "$TESTDIR/work"
-  _zshz_precmd
+  __zshz_precmd
   _wait_for_add "$TESTDIR/work"
   assert_eq "1" "$(zshz_rank_of "$TESTDIR/work")" "precmd should create datafile and add PWD"
 }

@@ -24,7 +24,7 @@ PLUGIN_DIR=$(builtin cd "$TESTS_DIR/.." && builtin pwd -P) || exit 2
 #                       *load* time. Setting ZSHZ_DEBUG only per test left
 #                       this half switched off for the entire suite.
 #
-# That gap hid a REPLY-set-in-enclosing-scope bug in _zshz_realpath until a
+# That gap hid a REPLY-set-in-enclosing-scope bug in __zshz_realpath until a
 # user tripped over it by hand. The stderr check below would have caught it
 # on the first run had the option been on.
 #

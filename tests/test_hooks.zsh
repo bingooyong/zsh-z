@@ -1,6 +1,6 @@
 # Hook behavior for precmd/chpwd integration.
 #
-# `_zshz_precmd' backgrounds `zshz --add' via `&!' (fork + disown) so the
+# `__zshz_precmd' backgrounds `zshz --add' via `&!' (fork + disown) so the
 # prompt doesn't wait on the read+tempfile+rename+chown round-trip. The
 # helper below waits for the disowned write to land before asserting; `wait'
 # can't see a `&!'-disowned job, so we poll the datafile.
@@ -30,10 +30,10 @@ test_precmd_adds_pwd() {
   mkdir -p "$TESTDIR/work"
   cd "$TESTDIR/work"
 
-  _zshz_precmd
+  __zshz_precmd
   _wait_for_add "$TESTDIR/work"
 
-  assert_eq "1" "$(zshz_rank_of "$TESTDIR/work")" "_zshz_precmd should add PWD"
+  assert_eq "1" "$(zshz_rank_of "$TESTDIR/work")" "__zshz_precmd should add PWD"
 }
 
 test_precmd_skips_home_and_excluded_dirs() {
@@ -42,42 +42,42 @@ test_precmd_skips_home_and_excluded_dirs() {
   ZSHZ_EXCLUDE_DIRS=( "$TESTDIR/excluded" )
 
   cd "$HOME"
-  _zshz_precmd
+  __zshz_precmd
   # No backgrounded write to wait on -- precmd returns before reaching `&!'.
-  assert_eq "" "$(zshz_rank_of "$HOME")" "_zshz_precmd should skip HOME"
+  assert_eq "" "$(zshz_rank_of "$HOME")" "__zshz_precmd should skip HOME"
 
   cd "$TESTDIR/excluded/child"
-  _zshz_precmd
-  assert_eq "" "$(zshz_rank_of "$TESTDIR/excluded/child")" "_zshz_precmd should skip excluded subtrees"
+  __zshz_precmd
+  assert_eq "" "$(zshz_rank_of "$TESTDIR/excluded/child")" "__zshz_precmd should skip excluded subtrees"
 }
 
 test_removed_directory_is_not_readded_until_chpwd() {
   mkdir -p "$TESTDIR/work"
   cd "$TESTDIR/work"
 
-  _zshz_precmd
+  __zshz_precmd
   _wait_for_add "$TESTDIR/work"
   zshz -x "$TESTDIR/work"
   assert_eq "" "$(zshz_rank_of "$TESTDIR/work")" "directory should be removed by -x"
 
-  _zshz_precmd
+  __zshz_precmd
   # The DIRECTORY_REMOVED guard makes precmd return early, so no add to wait
   # for; sleep briefly to confirm nothing sneaks in late.
   sleep 0.1
-  assert_eq "" "$(zshz_rank_of "$TESTDIR/work")" "_zshz_precmd should not immediately re-add a removed directory"
+  assert_eq "" "$(zshz_rank_of "$TESTDIR/work")" "__zshz_precmd should not immediately re-add a removed directory"
 
-  _zshz_chpwd
-  _zshz_precmd
+  __zshz_chpwd
+  __zshz_precmd
   _wait_for_add "$TESTDIR/work"
-  assert_eq "1" "$(zshz_rank_of "$TESTDIR/work")" "_zshz_chpwd should allow later re-addition"
+  assert_eq "1" "$(zshz_rank_of "$TESTDIR/work")" "__zshz_chpwd should allow later re-addition"
 }
 
 test_precmd_does_not_emit_done_line_in_interactive_shell() {
-  # Verify the user-visible promise of `&!' in `_zshz_precmd': in an
+  # Verify the user-visible promise of `&!' in `__zshz_precmd': in an
   # interactive shell, the backgrounded `zshz --add' must not produce
   # a "[N]  + done" notification at the next prompt.
   #
-  # The function-call boundary of `_zshz_precmd' alone is NOT enough to
+  # The function-call boundary of `__zshz_precmd' alone is NOT enough to
   # suppress that line -- with MONITOR on (default in interactive zsh),
   # plain `cmd &' inside a function still surfaces a Done notification
   # at the next prompt. `&!' (background + disown) is what suppresses it,
@@ -124,7 +124,7 @@ test_precmd_does_not_emit_done_line_in_interactive_shell() {
   zpty -w z_probe "setopt MONITOR"$'\n'
   zpty -w z_probe "source '$PLUGIN_DIR/zsh-z.plugin.zsh'"$'\n'
   zpty -w z_probe "cd '$TESTDIR/work'"$'\n'
-  zpty -w z_probe "_zshz_precmd"$'\n'
+  zpty -w z_probe "__zshz_precmd"$'\n'
   # Wait for the disowned `zshz --add' to finish writing the datafile.
   sleep 0.5
   # Send a no-op so any pending Done notification surfaces at the next
@@ -173,7 +173,7 @@ test_precmd_does_not_emit_done_line_in_interactive_shell() {
 }
 
 test_repeated_precmd_under_prompt_spam() {
-  # Hammer `_zshz_precmd' in a tight loop and verify:
+  # Hammer `__zshz_precmd' in a tight loop and verify:
   #   1. The calling shell holds no lockfile fd afterward. In the
   #      current async precmd, lock acquisition happens inside the
   #      disowned `zshz --add' child's own fd table -- the parent
@@ -203,7 +203,7 @@ test_repeated_precmd_under_prompt_spam() {
 
   local i n=30
   for ((i=0; i<n; i++)); do
-    _zshz_precmd
+    __zshz_precmd
   done
 
   local rank min_rank=5
@@ -231,7 +231,7 @@ test_repeated_precmd_under_prompt_spam() {
   # FD_CLOEXEC -- a forked `readlink' would see those fds as already
   # closed and miss the leak entirely. `$$' is the wrong pid here too:
   # in zsh `$$' refers to the parent shell, not the subshell that ran
-  # `_zshz_precmd', so anything spawning a child to inspect "this
+  # `__zshz_precmd', so anything spawning a child to inspect "this
   # shell's" fds would also miss the target process.
   local fd link
   local -a leaks

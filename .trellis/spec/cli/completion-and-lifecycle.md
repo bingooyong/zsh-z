@@ -15,7 +15,7 @@ user's shell setup.
 ## Public alias and hooks
 
 The command is an alias named by `ZSHZ_CMD`, then legacy `_Z_CMD`, then `z`.
-The plugin registers `_zshz_precmd` and `_zshz_chpwd` with `add-zsh-hook`.
+The plugin registers `__zshz_precmd` and `__zshz_chpwd` with `add-zsh-hook`.
 Those hooks are part of the public lifecycle and must be removed by unload.
 
 ## `_zshz` completion contract

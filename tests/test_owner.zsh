@@ -185,7 +185,7 @@ test_symlinked_lockfile_allowed_when_owner_unset() {
 }
 
 test_owner_refuses_a_symlinked_datafile() {
-  # The counterpart to the test below. `_zshz_realpath' deliberately
+  # The counterpart to the test below. `__zshz_realpath' deliberately
   # dereferences a symlinked datafile, so under $ZSHZ_OWNER -- root acting for
   # an unprivileged user -- Zsh-z would write the database wherever a name
   # inside that user's own home points, with root's authority. Nothing has to
